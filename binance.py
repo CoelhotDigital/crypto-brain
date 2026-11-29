@@ -5,6 +5,7 @@ as variações de 1h, 24h, 7 dias e 30 dias.
 """
 import json
 import logging
+import re
 import time
 import zlib
 
@@ -23,6 +24,7 @@ NOT_COINS = {"USDT", "USDC", "FDUSD", "TUSD", "USDP", "DAI", "BUSD", "USD1", "US
              "RLUSD", "USDS", "EUR", "EURI", "AEUR", "GBP", "BRL", "TRY", "ARS", "PAXG", "XUSD",
              "BFUSD", "WBTC", "WBETH", "BNSOL", "SUSD", "UST", "USTC"}
 LEVERAGED = ("UP", "DOWN", "BULL", "BEAR")
+VALID_BASE = re.compile(r"^[A-Z0-9]{2,20}$")  # ignora pares com caracteres especiais (ex.: nomes em chinês)
 
 
 class MarketError(Exception):
@@ -67,7 +69,7 @@ class Binance:
     # ---------------------------------------------------------------- ajudas
     @staticmethod
     def _is_coin(base: str) -> bool:
-        if base in NOT_COINS or len(base) < 2:
+        if base in NOT_COINS or not VALID_BASE.match(base):
             return False
         if base.endswith(LEVERAGED) and len(base) > 4:
             return False
@@ -95,7 +97,11 @@ class Binance:
                     "windowSize": window, "type": "MINI",
                 })
             except MarketError as e:
-                log.warning("Falha na janela %s: %s", window, e)
+                log.warning("Falha na janela %s: %s", window, str(e)[:120])
+                if len(batch) > 1:  # tenta em pedaços menores para isolar o par problemático
+                    half = len(batch) // 2
+                    out.update(self._rolling_pct(batch[:half], window))
+                    out.update(self._rolling_pct(batch[half:], window))
                 continue
             for t in data:
                 o, c = float(t["openPrice"]), float(t["lastPrice"])
