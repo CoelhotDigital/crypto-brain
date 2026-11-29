@@ -150,6 +150,14 @@
 </main>
 <footer>Ferramenta de apoio à decisão · não é recomendação financeira · cripto é volátil, invista só o que pode perder</footer>
 
+<div class="modal" id="waiting"><div class="box" style="text-align:center">
+  <h2>&#129504; Cérebro aguardando as chaves</h2>
+  <p style="margin-top:12px;line-height:1.6;color:var(--muted)">O app está instalado e ligado na sua VPS.
+  Para começar a analisar o mercado, cole na Hostinger (<b>Gerenciador Docker &rarr; crypto-brain &rarr; Editar</b>):</p>
+  <div class="cmd" style="text-align:left">CMC_API_KEY=sua_chave<br>TELEGRAM_TOKEN=seu_token</div>
+  <p style="margin-top:12px;font-size:11px;color:var(--muted);font-family:var(--mono)" id="waitMsg"></p>
+</div></div>
+
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 
 <script>
@@ -202,10 +210,17 @@ async function refresh(){
   try{
     if(demo) throw 0;
     const r = await fetch("/api/state",{cache:"no-store"});
+    if(r.status===503){ const w = await r.json().catch(()=>({})); showWaiting(w.error); return; }
     if(!r.ok) throw 0;
     state = await r.json();
+    $("waiting").classList.remove("show");
   }catch(e){ demo = true; state = mockState(); }
   render();
+}
+function showWaiting(msg){
+  $("waiting").classList.add("show");
+  $("waitMsg").textContent = msg || "";
+  $("mode").textContent = "aguardando chaves"; $("mode").className = "badge demo";
 }
 
 function render(){

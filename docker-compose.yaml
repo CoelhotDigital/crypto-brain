@@ -1,5 +1,6 @@
 # Crypto Brain - instalação via Gerenciador Docker da Hostinger
-# Preencha as variáveis CMC_API_KEY e TELEGRAM_TOKEN no projeto (nunca neste arquivo).
+# Preencha CMC_API_KEY, TELEGRAM_TOKEN e DASHBOARD_PASSWORD nas variáveis do projeto (nunca neste arquivo).
+# Painel: http://IP_DA_VPS:8080 (pede a senha DASHBOARD_PASSWORD; sem senha ele fica bloqueado).
 services:
   crypto-brain:
     image: python:3.12-slim
@@ -11,10 +12,11 @@ services:
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       CONVERT: ${CONVERT:-USD}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
       DASHBOARD_HOST: "0.0.0.0"
       DASHBOARD_PORT: "8080"
     ports:
-      - "127.0.0.1:8080:8080"
+      - "8080:8080"
     volumes:
       - brain-data:/app/data
     command:
@@ -38,7 +40,6 @@ services:
         pip install -q --root-user-action=ignore requests
         if [ -z "$$CMC_API_KEY" ] || [ -z "$$TELEGRAM_TOKEN" ]; then
           echo "AGUARDANDO CHAVES: preencha CMC_API_KEY e TELEGRAM_TOKEN nas variaveis do projeto"
-          exec sleep infinity
         fi
         exec python -u main.py
 volumes:

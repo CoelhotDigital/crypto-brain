@@ -83,6 +83,7 @@ if __name__ != "__main__":
         start()
     except Exception as e:  # noqa: BLE001
         log.error("Não consegui iniciar o motor: %s", e)
+        dashboard.STARTUP_ERROR["msg"] = str(e)
 
 
 def main():
@@ -92,8 +93,9 @@ def main():
     try:
         start(demo=args.demo)
     except Exception as e:  # noqa: BLE001
-        log.error("Não consegui iniciar: %s", e)
-        sys.exit(1)
+        log.error("Não consegui iniciar o motor: %s", e)
+        dashboard.STARTUP_ERROR["msg"] = str(e)
+        log.info("O painel vai abrir mesmo assim, mostrando 'aguardando chaves'.")
     dashboard.serve(app)  # bloqueia; Ctrl+C para sair
 
 
