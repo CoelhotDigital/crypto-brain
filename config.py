@@ -55,9 +55,9 @@ CRASH_ALERT_COOLDOWN_MIN = _f("CRASH_ALERT_COOLDOWN_MIN", 60)
 DASHBOARD_HOST = os.getenv("DASHBOARD_HOST", "127.0.0.1")
 DASHBOARD_PORT = _i("DASHBOARD_PORT", 8080)
 DASHBOARD_PASSWORD = os.getenv("DASHBOARD_PASSWORD", "")
-# Exige senha quando o painel fica aberto para a internet (ligado automaticamente em 0.0.0.0)
+# Painel público por padrão; se DASHBOARD_PASSWORD for preenchida, passa a pedir senha.
 DASHBOARD_REQUIRE_PASSWORD = os.getenv(
-    "DASHBOARD_REQUIRE_PASSWORD", "1" if DASHBOARD_HOST == "0.0.0.0" else "0") == "1"
+    "DASHBOARD_REQUIRE_PASSWORD", "1" if DASHBOARD_PASSWORD else "0") == "1"
 
 DB_PATH = BASE_DIR / "data" / "brain.db"
 WEB_DIR = BASE_DIR / "web"
