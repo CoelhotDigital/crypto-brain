@@ -25,20 +25,13 @@ python3 -m venv venv
 ./venv/bin/pip install --quiet -r requirements.txt
 echo "ok"
 
-passo "3/5 Configurando suas chaves…"
+passo "3/5 Configurando o Telegram…"
 if [ ! -f .env ]; then
   cp .env.example .env
 fi
-ATUAL_CMC=$(grep -E '^CMC_API_KEY=' .env | cut -d= -f2-)
 ATUAL_TG=$(grep -E '^TELEGRAM_TOKEN=' .env | cut -d= -f2-)
-
-if [ -z "$ATUAL_CMC" ] || [ "$ATUAL_CMC" = "coloque_sua_chave_aqui" ]; then
-  echo -e "${AMARELO}Cole sua chave da CoinMarketCap e aperte Enter:${FIM}"
-  read -r CMC
-  sed -i "s|^CMC_API_KEY=.*|CMC_API_KEY=${CMC}|" .env
-fi
 if [ -z "$ATUAL_TG" ] || [[ "$ATUAL_TG" == 123456789:* ]]; then
-  echo -e "${AMARELO}Cole o token do seu bot do Telegram (do @BotFather) e aperte Enter:${FIM}"
+  echo -e "${AMARELO}Cole o token do seu bot do Telegram (do @BotFather) e aperte Enter (ou só Enter para configurar depois pelo painel):${FIM}"
   read -r TG
   sed -i "s|^TELEGRAM_TOKEN=.*|TELEGRAM_TOKEN=${TG}|" .env
 fi
@@ -85,7 +78,7 @@ if systemctl is-active --quiet crypto-brain; then
   echo "  ver o que ele faz ......  journalctl -u crypto-brain -f   (Ctrl+C para sair)"
   echo "  reiniciar ..............  systemctl restart crypto-brain"
   echo "  parar ..................  systemctl stop crypto-brain"
-  echo "  mudar as chaves ........  nano ${PASTA}/.env   e depois reiniciar"
+  echo "  painel ..................  http://IP_DA_VPS:8080  (⚙️ Configurações para o token do Telegram)"
 else
   echo -e "${AMARELO}⚠️ Algo deu errado. Últimas mensagens:${FIM}"
   journalctl -u crypto-brain -n 25 --no-pager

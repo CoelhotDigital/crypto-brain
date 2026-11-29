@@ -1,6 +1,6 @@
 # 🧠 Crypto Brain
 
-IA própria em Python que analisa as **top 200 moedas da CoinMarketCap**, avisa no **Telegram** a hora de comprar, acompanha as moedas que você comprou até o **lucro que você pediu** e alerta quando uma delas ameaça **despencar**. Vem com um painel com um **cérebro animado**.
+IA própria em Python que analisa as **200 moedas mais negociadas da Binance** (API pública, sem chave), avisa no **Telegram** a hora de comprar, acompanha as moedas que você comprou até o **lucro que você pediu** e alerta quando uma delas ameaça **despencar**. Vem com um painel com um **cérebro animado**.
 
 > ⚠️ Ferramenta de apoio à decisão, **não é recomendação financeira**. Cripto é muito volátil: nenhum sinal garante lucro. Invista só o que pode perder.
 
@@ -19,7 +19,7 @@ O histórico de preços e tudo o que o cérebro aprendeu ficam em `data/brain.db
 ## Instalação (Windows, Mac ou Linux)
 
 1. Instale o Python 3.10 ou mais novo.
-2. Na pasta do projeto:
+2. Na pasta do projeto (para rodar no seu computador):
    ```bash
    pip install -r requirements.txt
    ```
@@ -29,18 +29,19 @@ O histórico de preços e tudo o que o cérebro aprendeu ficam em `data/brain.db
    ```
    Abra **http://127.0.0.1:8080** e veja o cérebro.
 
-## Configuração real
+## Configuração
 
-1. **CoinMarketCap**: crie uma chave grátis em https://pro.coinmarketcap.com/signup
-2. **Telegram**: fale com o **@BotFather**, mande `/newbot` e copie o token.
-3. Copie `.env.example` para `.env` e preencha `CMC_API_KEY` e `TELEGRAM_TOKEN`.
-4. Rode:
-   ```bash
-   python main.py
-   ```
-5. Abra o seu bot no Telegram e mande **/start**. Pronto, ele passa a ser seu (outras pessoas são bloqueadas).
+Os dados de mercado vêm da **API pública da Binance**: não precisa de chave nenhuma.
 
-**Créditos da CMC:** com o intervalo padrão de 5 min, o app usa cerca de 1 crédito por varredura (≈8.700/mês). Confira o limite do seu plano na CoinMarketCap; se precisar, aumente `SCAN_INTERVAL_SEC`.
+Só falta o **Telegram**, configurado direto no painel:
+
+1. No Telegram, fale com o **@BotFather**, mande `/newbot` e copie o token.
+2. Abra o painel (`http://IP_DA_VPS:8080`) e clique em **⚙️ Configurações**.
+3. No primeiro acesso, crie a **senha de administrador**. Ela protege essa tela.
+4. Cole o token e clique em **Salvar**. O app confere o token com o Telegram e liga o bot na hora, sem reiniciar.
+5. Mande **/start** para o seu bot. Pronto, ele passa a ser seu (outras pessoas são bloqueadas).
+
+O token fica guardado só no banco de dados da VPS (`data/brain.db`), nunca no GitHub.
 
 ## Comandos no Telegram
 
@@ -103,7 +104,8 @@ main.py          inicia tudo
 brain.py         o cérebro (indicadores + rede neural que aprende)
 engine.py        varredura, sinais, vigilância das posições, aprendizado
 telegram_bot.py  bot e entendimento das suas mensagens
-cmc.py           API da CoinMarketCap
+binance.py       dados de mercado da Binance (sem chave)
+settings.py      configurações salvas pelo painel
 storage.py       memória (SQLite)
 dashboard.py     servidor do painel
 web/index.html   painel com o cérebro animado

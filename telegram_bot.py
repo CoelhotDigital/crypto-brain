@@ -7,8 +7,18 @@ import time
 import requests
 
 import config
+import settings
 
 log = logging.getLogger("telegram")
+
+
+def check_token(token: str) -> str:
+    """Confere o token com o Telegram e devolve o @usuário do bot."""
+    r = requests.get(f"https://api.telegram.org/bot{token}/getMe", timeout=15)
+    data = r.json()
+    if not data.get("ok"):
+        raise ValueError(data.get("description") or "token inválido")
+    return data["result"].get("username", "")
 
 
 CUR = {"USD": "$", "BRL": "R$", "EUR": "€"}.get(config.CONVERT, config.CONVERT + " ")
@@ -100,14 +110,26 @@ def parse_buy(text: str) -> dict:
 
 # ------------------------------------------------------------------ bot
 class TelegramBot:
-    def __init__(self, engine, token=config.TELEGRAM_TOKEN):
+    def __init__(self, engine, token=None):
         self.engine = engine
-        self.token = token
-        self.api = f"https://api.telegram.org/bot{token}"
-        self.chat_id = config.TELEGRAM_CHAT_ID or (engine.db.get("telegram_chat_id") or "")
+        self.chat_id = settings.get("TELEGRAM_CHAT_ID") or (engine.db.get("telegram_chat_id") or "")
         self.offset = None
         self.pending = {}  # compras esperando você dizer o % de lucro
-        self.enabled = bool(token)
+        self.username = ""
+        self.set_token(token if token is not None else settings.get("TELEGRAM_TOKEN"))
+
+    def set_token(self, token):
+        """Troca o token do bot sem reiniciar o app (usado pela tela de Configurações)."""
+        self.token = (token or "").strip()
+        self.api = f"https://api.telegram.org/bot{self.token}"
+        self.offset = None
+        self.enabled = bool(self.token)
+        self.username = ""
+        if self.enabled:
+            try:
+                self.username = check_token(self.token)
+            except Exception as e:  # noqa: BLE001
+                log.warning("Token do Telegram não confirmado: %s", e)
 
     # ---------- envio ----------
     def send(self, text, chat_id=None):
@@ -126,17 +148,31 @@ class TelegramBot:
 
     # ---------- recebimento ----------
     def run_forever(self):
-        if not self.enabled:
-            log.warning("TELEGRAM_TOKEN não configurado: bot desligado (alertas só no painel/log)")
-            return
-        log.info("Bot do Telegram ouvindo comandos…")
+        warned = False
         while True:
+            if not self.enabled:
+                if not warned:
+                    log.warning("Telegram ainda não configurado: cole o token em ⚙️ Configurações no painel")
+                    warned = True
+                time.sleep(5)
+                continue
+            if warned:
+                log.info("Bot do Telegram ligado (@%s), ouvindo comandos…", self.username or "?")
+                warned = False
+            api = self.api
             try:
-                params = {"timeout": 50}
+                params = {"timeout": 25}
                 if self.offset:
                     params["offset"] = self.offset
-                r = requests.get(f"{self.api}/getUpdates", params=params, timeout=60)
-                for upd in r.json().get("result", []):
+                r = requests.get(f"{api}/getUpdates", params=params, timeout=35)
+                if api != self.api:  # token trocado durante a espera
+                    continue
+                data = r.json()
+                if not data.get("ok"):
+                    log.warning("Telegram recusou o token: %s", data.get("description"))
+                    time.sleep(15)
+                    continue
+                for upd in data.get("result", []):
                     self.offset = upd["update_id"] + 1
                     msg = upd.get("message") or upd.get("edited_message")
                     if msg and msg.get("text"):
@@ -238,7 +274,7 @@ class TelegramBot:
 
 HELP_TEXT = """🧠 <b>Crypto Brain</b> — sua IA de cripto
 
-Eu analiso as top 200 da CoinMarketCap o tempo todo e te aviso:
+Eu analiso as 200 moedas mais negociadas da Binance o tempo todo e te aviso:
 🟢 quando aparecer uma boa hora de <b>comprar</b>
 🎯 quando sua moeda bater o <b>lucro</b> que você pediu
 🚨 quando uma moeda sua estiver com cara de que vai <b>despencar</b>

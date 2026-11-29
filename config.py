@@ -28,7 +28,7 @@ def _i(name, default):
 
 
 # --- Chaves ---
-CMC_API_KEY = os.getenv("CMC_API_KEY", "")
+# Dados de mercado vêm da API pública da Binance: não precisa de chave.
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
 # Só este chat pode dar comandos ao bot (segurança). Use /start para descobrir o seu.
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
@@ -36,7 +36,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 # --- Mercado ---
 TOP_N = _i("TOP_N", 200)
 CONVERT = os.getenv("CONVERT", "USD")
-SCAN_INTERVAL_SEC = _i("SCAN_INTERVAL_SEC", 300)  # 5 min ≈ 8.640 créditos/mês no plano grátis
+SCAN_INTERVAL_SEC = _i("SCAN_INTERVAL_SEC", 300)  # 5 min
 
 # --- Cérebro / sinais ---
 BUY_SCORE_THRESHOLD = _f("BUY_SCORE_THRESHOLD", 72)     # 0-100

@@ -93,20 +93,42 @@
   .modal h2{font-size:24px}
   .modal ul{margin:12px 0 0 18px;font-size:14px;line-height:1.7}
   .modal .cmd{margin-top:16px;font-family:var(--mono);font-size:12px;background:rgba(56,242,255,.08);border:1px solid rgba(56,242,255,.25);padding:10px;border-radius:10px;color:var(--cyan)}
+  .gear{cursor:pointer;background:rgba(155,107,255,.14);border:1px solid rgba(155,107,255,.45);color:var(--text);
+      font-family:var(--sans);font-size:13px;padding:7px 14px;border-radius:99px;transition:background .2s}
+  .gear:hover{background:rgba(155,107,255,.3)}
+  .banner{margin:0 28px 18px;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,194,77,.45);
+      background:rgba(255,194,77,.08);color:var(--amber);font-size:14px;display:none;align-items:center;gap:12px;position:relative;z-index:2}
+  .banner.show{display:flex}
+  .banner button{margin-left:auto}
+  .form label{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+  .form input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#070914;color:var(--text);
+      font-family:var(--mono);font-size:14px;outline:none}
+  .form input:focus{border-color:var(--violet)}
+  .form .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .btn{margin-top:18px;width:100%;padding:12px;border:0;border-radius:12px;cursor:pointer;font-family:var(--sans);
+      font-weight:700;font-size:15px;background:linear-gradient(90deg,var(--violet),var(--cyan));color:#05060d}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
+  .msg{margin-top:12px;font-size:13px;min-height:18px;line-height:1.5}
+  .msg.ok{color:var(--green)} .msg.err{color:var(--red)}
+  .status-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
   footer{text-align:center;color:var(--muted);font-size:11px;padding:0 0 24px;position:relative;z-index:2}
 </style>
 </head>
 <body>
 <div class="grid-bg"></div>
 <header>
-  <div class="logo"><span class="dot"></span>CRYPTO BRAIN <small>IA própria · top 200 CMC</small></div>
+  <div class="logo"><span class="dot"></span>CRYPTO BRAIN <small>IA própria · top 200 Binance</small></div>
   <div class="status">
     <span>varreduras <b id="scans">0</b></span>
     <span>última <b id="last">—</b></span>
     <span>limiar compra <b id="thr">—</b></span>
     <span id="mode" class="badge">ao vivo</span>
+    <button class="gear" onclick="openSettings()">⚙️ Configurações</button>
   </div>
 </header>
+
+<div class="banner" id="tgBanner">⚠️ <span id="tgBannerText">O Telegram ainda não está configurado: você não vai receber os avisos.</span>
+  <button class="gear" onclick="openSettings()">Configurar agora</button></div>
 
 <main>
   <section class="col">
@@ -151,11 +173,47 @@
 <footer>Ferramenta de apoio à decisão · não é recomendação financeira · cripto é volátil, invista só o que pode perder</footer>
 
 <div class="modal" id="waiting"><div class="box" style="text-align:center">
-  <h2>&#129504; Cérebro aguardando as chaves</h2>
-  <p style="margin-top:12px;line-height:1.6;color:var(--muted)">O app está instalado e ligado na sua VPS.
-  Para começar a analisar o mercado, cole na Hostinger (<b>Gerenciador Docker &rarr; crypto-brain &rarr; Editar</b>):</p>
-  <div class="cmd" style="text-align:left">CMC_API_KEY=sua_chave<br>TELEGRAM_TOKEN=seu_token</div>
+  <h2>&#129504; Cérebro ligando…</h2>
+  <p style="margin-top:12px;line-height:1.6;color:var(--muted)">O app está iniciando. Se esta mensagem não sumir em alguns minutos, veja o erro abaixo.</p>
   <p style="margin-top:12px;font-size:11px;color:var(--muted);font-family:var(--mono)" id="waitMsg"></p>
+</div></div>
+
+<div class="modal" id="settings"><div class="box form">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>⚙️ Configurações</h2><span style="cursor:pointer;color:var(--muted);font-size:22px" onclick="closeSettings()">✕</span>
+  </div>
+
+  <div id="sSetup" style="display:none">
+    <p class="hint" style="font-size:14px;margin-top:10px">Primeiro acesso: crie a <b>senha de administrador</b>.
+    Ela protege esta tela, para que ninguém mais troque o seu bot.</p>
+    <label>Nova senha</label><input type="password" id="setupPwd" autocomplete="new-password" placeholder="mínimo 6 caracteres">
+    <label>Repita a senha</label><input type="password" id="setupPwd2" autocomplete="new-password">
+    <button class="btn" onclick="doSetup()">Criar senha</button>
+  </div>
+
+  <div id="sLogin" style="display:none">
+    <p class="hint" style="font-size:14px;margin-top:10px">Digite a senha de administrador.</p>
+    <label>Senha</label><input type="password" id="loginPwd" autocomplete="current-password"
+      onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn" onclick="doLogin()">Entrar</button>
+  </div>
+
+  <div id="sForm" style="display:none">
+    <div style="margin-top:8px">
+      <div class="status-line"><span>Bot do Telegram</span><b id="stBot">—</b></div>
+      <div class="status-line"><span>Seu chat ligado ao bot</span><b id="stOwner">—</b></div>
+    </div>
+    <label>Token do bot do Telegram</label>
+    <input type="password" id="tgToken" autocomplete="off" placeholder="cole aqui o token do @BotFather">
+    <div class="hint" id="tokenHint">Pegue no Telegram: @BotFather → /mybots → seu bot → API Token.</div>
+    <label>Nota mínima para avisar compra (40 a 95)</label>
+    <input type="number" id="thrInput" min="40" max="95" step="1">
+    <div class="hint">Mais alto = menos avisos, mais seletivos. Padrão: 72.</div>
+    <button class="btn" onclick="saveSettings()">Salvar</button>
+    <button class="btn ghost" onclick="testTelegram()">Enviar mensagem de teste no Telegram</button>
+    <button class="btn ghost" onclick="doLogout()">Sair</button>
+  </div>
+  <div class="msg" id="sMsg"></div>
 </div></div>
 
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
@@ -225,6 +283,11 @@ function showWaiting(msg){
 
 function render(){
   const s = state;
+  const tg = s.telegram || {configured:true, owner_linked:true};
+  const banner = $("tgBanner");
+  if(!tg.configured){ banner.classList.add("show"); $("tgBannerText").textContent = "O Telegram ainda não está configurado: você não vai receber os avisos."; }
+  else if(!tg.owner_linked){ banner.classList.add("show"); $("tgBannerText").textContent = "Quase lá! Abra o Telegram e mande /start para @"+(tg.bot_username||"seu bot")+"."; }
+  else banner.classList.remove("show");
   $("scans").textContent = s.scan_count;
   $("last").textContent = s.last_scan ? Math.max(0,Math.round(s.now-s.last_scan))+"s" : "—";
   $("thr").textContent = s.threshold;
@@ -301,6 +364,66 @@ function openCoin(a){
   fireBurst();
 }
 $("modal").onclick = e => { if(e.target.id==="modal") $("modal").classList.remove("show"); };
+
+/* =================================================================== configurações */
+function sMsg(t, ok){ const m=$("sMsg"); m.textContent=t||""; m.className="msg "+(ok?"ok":"err"); }
+function showPane(id){ ["sSetup","sLogin","sForm"].forEach(x=>$(x).style.display = x===id?"block":"none"); }
+async function api(path, body){
+  const opt = body===undefined ? {cache:"no-store"} : {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
+  const r = await fetch(path, opt); let d={}; try{ d=await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(d.error||("erro "+r.status)); return d;
+}
+function fillForm(d){
+  showPane("sForm");
+  $("stBot").textContent = d.bot_username ? "@"+d.bot_username : (d.telegram_configured ? "token salvo "+d.token_hint : "não configurado");
+  $("stBot").style.color = d.bot_username ? "var(--green)" : "var(--amber)";
+  $("stOwner").textContent = d.owner_linked ? "✅ ligado" : (d.bot_username ? "mande /start para @"+d.bot_username : "—");
+  $("stOwner").style.color = d.owner_linked ? "var(--green)" : "var(--amber)";
+  $("tokenHint").textContent = d.telegram_configured
+    ? "Já existe um token salvo ("+d.token_hint+"). Cole outro só se quiser trocar."
+    : "Pegue no Telegram: @BotFather → /mybots → seu bot → API Token.";
+  $("thrInput").value = d.threshold;
+  $("tgToken").value = "";
+}
+async function openSettings(){
+  if(demo){ $("settings").classList.add("show"); showPane(null); sMsg("No modo demonstração as configurações ficam desligadas."); return; }
+  sMsg(""); $("settings").classList.add("show");
+  try{
+    const d = await api("/api/settings");
+    if(d.needs_setup){ showPane("sSetup"); setTimeout(()=>$("setupPwd").focus(),50); }
+    else if(d.needs_login){ showPane("sLogin"); setTimeout(()=>$("loginPwd").focus(),50); }
+    else fillForm(d);
+  }catch(e){ sMsg(e.message); }
+}
+function closeSettings(){ $("settings").classList.remove("show"); }
+$("settings").onclick = e => { if(e.target.id==="settings") closeSettings(); };
+async function doSetup(){
+  const a=$("setupPwd").value, b=$("setupPwd2").value;
+  if(a.length<6) return sMsg("Use pelo menos 6 caracteres.");
+  if(a!==b) return sMsg("As senhas não são iguais.");
+  try{ fillForm(await api("/api/setup",{password:a})); sMsg("Senha criada! Agora cole o token do Telegram.", true); }
+  catch(e){ sMsg(e.message); }
+}
+async function doLogin(){
+  try{ fillForm(await api("/api/login",{password:$("loginPwd").value})); $("loginPwd").value=""; sMsg(""); }
+  catch(e){ sMsg(e.message); }
+}
+async function doLogout(){ await api("/api/logout",{}).catch(()=>{}); closeSettings(); }
+async function saveSettings(){
+  sMsg("Salvando e conferindo com o Telegram…", true);
+  try{
+    const d = await api("/api/settings",{telegram_token:$("tgToken").value.trim(), threshold:$("thrInput").value});
+    fillForm(d);
+    sMsg(d.bot_username && !d.owner_linked
+      ? "✅ Salvo! Agora abra o Telegram e mande /start para @"+d.bot_username+"."
+      : "✅ Configurações salvas.", true);
+    refresh();
+  }catch(e){ sMsg(e.message); }
+}
+async function testTelegram(){
+  try{ await api("/api/telegram/test",{}); sMsg("✅ Mensagem enviada! Confira o seu Telegram.", true); }
+  catch(e){ sMsg(e.message); }
+}
 
 /* pensamento digitado */
 let thoughtQueue=[], typing=false;

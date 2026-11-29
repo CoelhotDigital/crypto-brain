@@ -1,4 +1,4 @@
-"""Crypto Brain 🧠 — IA própria que analisa as top 200 da CoinMarketCap e avisa no Telegram.
+"""Crypto Brain 🧠 — IA própria que analisa as 200 moedas mais negociadas da Binance e avisa no Telegram.
 
 Uso local:
     python main.py           # modo real (precisa do .env com as chaves)
@@ -49,14 +49,20 @@ def start(demo: bool = False):
             config.MIN_VOLUME_USD = 0
             config.DB_PATH = config.BASE_DIR / "data" / "demo.db"
         else:
-            from cmc import CoinMarketCap
-            market = CoinMarketCap()
+            from binance import Binance
+            market = Binance()
 
+        import settings
         from engine import Engine
         from storage import Storage
         from telegram_bot import TelegramBot
 
         db = Storage(config.DB_PATH)
+        settings.init(db)
+        try:
+            config.BUY_SCORE_THRESHOLD = float(settings.get("BUY_SCORE_THRESHOLD", config.BUY_SCORE_THRESHOLD))
+        except ValueError:
+            pass
         engine = Engine(market, db)
         bot = TelegramBot(engine)
         engine.bot = bot

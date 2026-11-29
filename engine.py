@@ -146,7 +146,7 @@ class Engine:
     def register_buy(self, symbol, price=None, target=None, stop=None, amount=None):
         coin = self.find_coin(symbol)
         if not coin:
-            return f"❌ Não encontrei a moeda {esc(symbol)} na CoinMarketCap."
+            return f"❌ Não encontrei a moeda {esc(symbol)} na Binance."
         price = price or coin["price"]
         target = target if target is not None else config.DEFAULT_TARGET_PCT
         analysis = self.brain.think(coin)
@@ -409,4 +409,9 @@ class Engine:
             "recent_signals": [{k: s[k] for k in ("symbol", "ts", "price", "score", "outcome", "max_gain")}
                                for s in self.db.recent_signals(10)],
             "events": list(self.events)[:40],
+            "telegram": {
+                "configured": bool(self.bot and self.bot.enabled),
+                "bot_username": self.bot.username if self.bot else "",
+                "owner_linked": bool(self.bot and self.bot.chat_id),
+            },
         }

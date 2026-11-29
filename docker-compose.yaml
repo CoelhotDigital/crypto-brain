@@ -1,6 +1,7 @@
 # Crypto Brain - instalação via Gerenciador Docker da Hostinger
-# Preencha CMC_API_KEY e TELEGRAM_TOKEN nas variáveis do projeto (nunca neste arquivo).
-# Painel: http://IP_DA_VPS:8080 (público; preencha DASHBOARD_PASSWORD se quiser proteger com senha).
+# Dados de mercado: API pública da Binance (sem chave).
+# Painel: http://IP_DA_VPS:8080  →  ⚙️ Configurações para colar o token do Telegram.
+# (Opcional) DASHBOARD_PASSWORD protege o painel inteiro com senha.
 services:
   crypto-brain:
     image: python:3.12-slim
@@ -8,7 +9,6 @@ services:
     restart: unless-stopped
     working_dir: /app
     environment:
-      CMC_API_KEY: ${CMC_API_KEY:-}
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       CONVERT: ${CONVERT:-USD}
@@ -38,9 +38,6 @@ services:
         print("codigo do Crypto Brain baixado")
         PY
         pip install -q --root-user-action=ignore requests
-        if [ -z "$$CMC_API_KEY" ] || [ -z "$$TELEGRAM_TOKEN" ]; then
-          echo "AGUARDANDO CHAVES: preencha CMC_API_KEY e TELEGRAM_TOKEN nas variaveis do projeto"
-        fi
         exec python -u main.py
 volumes:
   brain-data:

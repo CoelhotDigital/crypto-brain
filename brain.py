@@ -101,7 +101,7 @@ class Brain:
         else:
             daily_vol = max(abs(coin["pc_24h"]), abs(coin["pc_7d"]) / math.sqrt(7), 1.0)
 
-        liq = coin["volume_24h"] / coin["market_cap"] if coin["market_cap"] else 0.0
+        liq = coin["volume_24h"] / coin["market_cap"] if coin.get("market_cap") else None
 
         raw = {
             "price": coin["price"], "rsi": r, "macd_pct": macd_pct, "drawdown": drawdown,
@@ -114,7 +114,7 @@ class Brain:
             "pc_30d": _t(coin["pc_30d"], 40),
             "trend": 1.0 if coin["pc_7d"] > 0 and coin["pc_30d"] > 0 else
                      (-1.0 if coin["pc_7d"] < 0 and coin["pc_30d"] < 0 else 0.0),
-            "liquidity": _t(liq - 0.05, 0.1),
+            "liquidity": _t(liq - 0.05, 0.1) if liq is not None else 0.0,
             "vol_change": _t(coin["volume_change_24h"], 100),
             "rsi": (r - 50) / 50,
             "macd": _t(macd_pct, 2),
@@ -165,7 +165,7 @@ class Brain:
         elif coin["volume_change_24h"] > 50 and pc24 < 0:
             score -= 6; reasons.append("volume alto na queda (pressão vendedora)")
 
-        if raw["liquidity"] < 0.01:
+        if raw["liquidity"] is not None and raw["liquidity"] < 0.01:
             score -= 8; reasons.append("pouca liquidez")
         if pc1 < -2.5:
             score -= 8; reasons.append(f"caindo forte agora ({pc1:+.1f}% em 1h)")
