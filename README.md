@@ -85,7 +85,7 @@ O app precisa ficar **sempre ligado** para vigiar o mercado e ouvir o Telegram.
 **Railway** (mais fácil)
 1. Suba a pasta para um repositório no GitHub (sem o arquivo `.env`!).
 2. Em railway.app: *New Project → Deploy from GitHub* e escolha o repositório.
-3. Em *Variables*, crie `CMC_API_KEY`, `TELEGRAM_TOKEN` e as outras do `.env.example`.
+3. Em *Variables*, crie as variáveis do `.env.example` (o token do Telegram também pode ser colado depois pelo painel).
 4. Em *Volumes*, monte um volume em `/app/data` para o cérebro não perder a memória a cada deploy.
 5. Ele detecta o `Procfile` sozinho. Em *Settings → Networking*, gere um domínio para abrir o painel.
 
